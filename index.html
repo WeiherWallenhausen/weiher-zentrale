@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060c08">
+<title>Weiher Wallenhausen</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oxanium:wght@300;400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #060c08;
+  --bg2:      #0b1510;
+  --bg3:      #101e14;
+  --bg4:      #162618;
+  --bg5:      #1c3020;
+  --surface:  #213826;
+  --border:   #2a4a30;
+  --border2:  #386040;
+  --accent:   #52e87a;
+  --accent2:  #2dd45a;
+  --accent3:  #1aad42;
+  --water:    #36d4f5;
+  --water2:   #0ab8e0;
+  --warn:     #ffb340;
+  --danger:   #ff5c5c;
+  --gold:     #ffd060;
+  --text:     #e0f0e6;
+  --text2:    #9dbfa6;
+  --text3:    #5a8264;
+  --text4:    #2e4e36;
+  --r:        14px;
+  --r-sm:     9px;
+  --glow:     0 0 30px rgba(82,232,122,0.12);
+  --glow-w:   0 0 30px rgba(54,212,245,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html,body {
+  height:100%; background:var(--bg);
+  color:var(--text); font-family:'Oxanium',sans-serif;
+  overflow-x:hidden; overscroll-behavior:none;
+}
+
+/* grain */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9998; opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* water shimmer bg */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background: radial-gradient(ellipse 80% 50% at 50% 100%, rgba(54,212,245,0.04) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 40% at 20% 0%, rgba(82,232,122,0.05) 0%, transparent 60%);
+}
+
+#app { max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; z-index:1; }
+
+/* ── HEADER ── */
+.hdr {
+  padding:18px 18px 0;
+  background:linear-gradient(to bottom, var(--bg) 75%, transparent);
+  position:sticky; top:0; z-index:100;
+}
+.hdr-inner { display:flex; align-items:flex-start; justify-content:space-between; padding-bottom:14px; }
+.logo-wrap {}
+.logo-main {
+  font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:3px;
+  color:var(--accent); line-height:1;
+  text-shadow:0 0 40px rgba(82,232,122,0.5), 0 0 80px rgba(82,232,122,0.2);
+}
+.logo-sub {
+  font-family:'DM Mono',monospace; font-size:9px; color:var(--text3);
+  letter-spacing:4px; text-transform:uppercase; margin-top:3px;
+}
+.hdr-right { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.live-pill {
+  display:flex; align-items:center; gap:5px;
+  background:rgba(82,232,122,0.08); border:1px solid rgba(82,232,122,0.2);
+  border-radius:50px; padding:4px 10px;
+}
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.live-txt { font-family:'DM Mono',monospace; font-size:10px; color:var(--accent); letter-spacing:2px; }
+.hdr-date { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); }
+
+/* user pill */
+.user-bar {
+  display:flex; gap:6px; padding-bottom:12px; overflow-x:auto; scrollbar-width:none;
+}
+.user-bar::-webkit-scrollbar { display:none; }
+.user-pill {
+  flex-shrink:0; padding:7px 16px; border-radius:50px;
+  border:1px solid var(--border); background:transparent;
+  font-family:'Oxanium',sans-serif; font-size:12px; font-weight:600;
+  color:var(--text3); cursor:pointer; transition:all .2s;
+  display:flex; align-items:center; gap:6px;
+}
+.user-pill.active-dan  { border-color:var(--accent);  background:rgba(82,232,122,0.1);  color:var(--accent);  }
+.user-pill.active-niko { border-color:var(--water);   background:rgba(54,212,245,0.1);  color:var(--water);   }
+.user-pill.active-sl   { border-color:var(--warn);    background:rgba(255,179,64,0.1);  color:var(--warn);    }
+.user-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+
+/* tab bar */
+.tabs {
+  display:flex; gap:3px; padding-bottom:14px; overflow-x:auto; scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar { display:none; }
+.tab {
+  flex-shrink:0; padding:7px 14px; border-radius:50px;
+  border:1px solid var(--border); background:transparent;
+  font-family:'Oxanium',sans-serif; font-size:12px; font-weight:600;
+  color:var(--text3); cursor:pointer; transition:all .2s; white-space:nowrap;
+}
+.tab.on { background:var(--accent); border-color:var(--accent); color:var(--bg); box-shadow:var(--glow); }
+
+/* ── MAIN ── */
+.main { flex:1; padding:0 18px 120px; overflow-y:auto; }
+.scr { display:none; animation:fadeUp .25s ease; }
+.scr.on { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* section label */
+.slabel {
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px;
+  text-transform:uppercase; color:var(--text3);
+  margin:22px 0 10px; display:flex; align-items:center; gap:8px;
+}
+.slabel::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* cards */
+.card {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--r); padding:16px; margin-bottom:10px;
+  position:relative; overflow:hidden;
+}
+.card-glow-green::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle at top left, rgba(82,232,122,0.06), transparent 60%);
+}
+.card-glow-blue::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle at top left, rgba(54,212,245,0.06), transparent 60%);
+}
+
+/* ── HOME ── */
+.qa-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.qa {
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r);
+  padding:18px 14px; cursor:pointer; transition:all .18s;
+  display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden;
+}
+.qa:active { transform:scale(.97); }
+.qa-ico { font-size:26px; line-height:1; }
+.qa-lbl { font-size:13px; font-weight:700; color:var(--text); line-height:1.2; }
+.qa-sub { font-size:10px; color:var(--text3); font-family:'DM Mono',monospace; }
+.qa-badge {
+  position:absolute; top:10px; right:10px;
+  background:var(--accent); color:var(--bg);
+  font-size:10px; font-weight:800; padding:2px 7px;
+  border-radius:50px; font-family:'DM Mono',monospace;
+}
+.qa-badge.b-warn { background:var(--warn); }
+.qa-badge.b-blue { background:var(--water); color:var(--bg); }
+
+.stats3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.scard {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--r-sm); padding:12px 10px; text-align:center;
+}
+.sval {
+  font-family:'Bebas Neue',sans-serif; font-size:30px;
+  color:var(--accent); line-height:1;
+}
+.sval.b { color:var(--water); }
+.sval.o { color:var(--warn); }
+.slbl { font-size:9px; color:var(--text3); font-family:'DM Mono',monospace; letter-spacing:1px; margin-top:3px; text-transform:uppercase; }
+
+.feed { display:flex; flex-direction:column; gap:7px; }
+.feed-item {
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r-sm);
+  padding:12px 14px; display:flex; gap:10px; align-items:flex-start;
+}
+.feed-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); margin-top:4px; flex-shrink:0; }
+.feed-body { flex:1; min-width:0; }
+.feed-title { font-size:13px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.feed-meta { font-size:10px; color:var(--text3); font-family:'DM Mono',monospace; margin-top:2px; }
+.feed-tag { font-size:10px; font-family:'DM Mono',monospace; padding:2px 7px; border-radius:50px; border:1px solid var(--border); color:var(--text3); align-self:center; white-space:nowrap; }
+
+/* ── FORMS ── */
+.fsec {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--r); padding:18px; margin-bottom:10px;
+}
+.fsec-lbl {
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px;
+  text-transform:uppercase; color:var(--text3);
+  margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);
+}
+.fg { margin-bottom:14px; }
+.fg:last-child { margin-bottom:0; }
+label { display:block; font-size:11px; color:var(--text3); font-family:'DM Mono',monospace; letter-spacing:1px; text-transform:uppercase; margin-bottom:7px; }
+
+input[type=text], input[type=date], input[type=number], input[type=time],
+textarea, select {
+  width:100%; background:var(--bg); border:1px solid var(--border);
+  border-radius:var(--r-sm); padding:13px 14px; color:var(--text);
+  font-family:'Oxanium',sans-serif; font-size:14px; outline:none;
+  transition:border-color .2s, box-shadow .2s; -webkit-appearance:none; appearance:none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color:var(--accent); box-shadow:0 0 0 2px rgba(82,232,122,0.12);
+}
+textarea { resize:none; min-height:90px; }
+select option { background:var(--bg2); }
+
+/* person selector */
+.psels { display:flex; gap:7px; }
+.psel {
+  flex:1; padding:11px 6px; border-radius:var(--r-sm); border:1px solid var(--border);
+  background:transparent; font-family:'Oxanium',sans-serif; font-size:12px; font-weight:700;
+  color:var(--text3); cursor:pointer; transition:all .2s; text-align:center;
+}
+.psel .prole { display:block; font-size:9px; font-weight:400; color:var(--text4); font-family:'DM Mono',monospace; margin-top:2px; }
+.psel.on { border-color:var(--accent); background:rgba(82,232,122,0.1); color:var(--accent); }
+.psel.on .prole { color:var(--accent3); }
+
+/* tags */
+.tagrow { display:flex; flex-wrap:wrap; gap:7px; }
+.tagchip {
+  padding:7px 13px; border-radius:50px; border:1px solid var(--border);
+  background:transparent; color:var(--text3); font-size:12px;
+  cursor:pointer; transition:all .2s; font-family:'Oxanium',sans-serif;
+}
+.tagchip.on { border-color:var(--accent); background:rgba(82,232,122,0.1); color:var(--accent); }
+
+/* duration */
+.dur-disp { font-family:'Bebas Neue',sans-serif; font-size:40px; color:var(--accent); text-align:center; margin-bottom:10px; }
+.dur-disp span { font-family:'Oxanium',sans-serif; font-size:16px; color:var(--text3); font-weight:300; }
+input[type=range] { width:100%; height:5px; -webkit-appearance:none; background:var(--border); border-radius:3px; outline:none; padding:0; border:none; box-shadow:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--accent); cursor:pointer; box-shadow:0 0 12px rgba(82,232,122,0.5); }
+
+/* photo */
+.photo-area {
+  border:2px dashed var(--border); border-radius:var(--r); padding:28px 16px;
+  text-align:center; cursor:pointer; transition:all .2s; position:relative;
+}
+.photo-area:active { border-color:var(--accent); background:rgba(82,232,122,0.04); }
+.photo-area input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:10px; }
+.photo-thumb { aspect-ratio:1; border-radius:var(--r-sm); overflow:hidden; position:relative; background:var(--bg); border:1px solid var(--border); }
+.photo-thumb img { width:100%; height:100%; object-fit:cover; }
+.photo-del { position:absolute; top:4px; right:4px; background:rgba(0,0,0,.7); border:none; border-radius:50%; width:20px; height:20px; color:white; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+/* buttons */
+.btn-p {
+  width:100%; padding:16px; border-radius:var(--r); border:none;
+  background:var(--accent); color:var(--bg); font-family:'Oxanium',sans-serif;
+  font-size:15px; font-weight:800; cursor:pointer; transition:all .18s;
+  letter-spacing:.5px; box-shadow:var(--glow); position:relative; overflow:hidden;
+}
+.btn-p::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.1),transparent); }
+.btn-p:active { transform:scale(.98); background:var(--accent2); }
+.btn-p:disabled { opacity:.4; cursor:not-allowed; }
+.btn-s {
+  width:100%; padding:13px; border-radius:var(--r); border:1px solid var(--border);
+  background:transparent; color:var(--text2); font-family:'Oxanium',sans-serif;
+  font-size:13px; font-weight:600; cursor:pointer; transition:all .18s;
+}
+.btn-s:active { background:var(--bg3); }
+
+/* loading overlay */
+.loading-overlay {
+  position:fixed; inset:0; background:rgba(6,12,8,.8);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:9000; opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.loading-overlay.on { opacity:1; pointer-events:all; }
+.loading-spinner {
+  width:40px; height:40px; border:3px solid var(--border);
+  border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.loading-txt { font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); letter-spacing:2px; margin-top:14px; }
+
+/* success */
+.success-wrap { text-align:center; padding:48px 20px; }
+.success-ico { font-size:52px; margin-bottom:14px; animation:bounceIn .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes bounceIn { from{transform:scale(0)} to{transform:scale(1)} }
+.success-title { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:3px; color:var(--accent); margin-bottom:8px; }
+.success-sub { font-size:13px; color:var(--text3); }
+
+/* tasks */
+.task-list { display:flex; flex-direction:column; gap:7px; }
+.tcard {
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r-sm);
+  padding:13px 14px; display:flex; align-items:center; gap:10px;
+  cursor:pointer; transition:all .18s;
+}
+.tcard.done { opacity:.4; }
+.tcard.done .ttitle { text-decoration:line-through; }
+.tchk {
+  width:21px; height:21px; border-radius:6px; border:2px solid var(--border2);
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  transition:all .2s; cursor:pointer; background:transparent;
+}
+.tchk.on { background:var(--accent); border-color:var(--accent); }
+.tchk.on::after { content:'✓'; color:var(--bg); font-size:12px; font-weight:800; }
+.tbody { flex:1; min-width:0; }
+.ttitle { font-size:13px; font-weight:600; color:var(--text); }
+.tmeta { font-size:10px; color:var(--text3); font-family:'DM Mono',monospace; margin-top:2px; }
+.pdot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.pdot.rot { background:var(--danger); box-shadow:0 0 6px var(--danger); }
+.pdot.gelb { background:var(--warn); box-shadow:0 0 6px var(--warn); }
+.pdot.gruen { background:var(--accent); box-shadow:0 0 6px var(--accent); }
+.twho { font-size:10px; font-weight:700; font-family:'DM Mono',monospace; padding:2px 7px; border-radius:50px; background:var(--bg4); color:var(--text3); white-space:nowrap; }
+
+.add-task-form { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); padding:14px; margin-bottom:12px; }
+.add-row { display:flex; gap:7px; }
+.add-row input { flex:1; padding:11px 13px; font-size:13px; }
+.add-row button { padding:11px 16px; border-radius:var(--r-sm); border:none; background:var(--accent); color:var(--bg); font-weight:800; font-size:17px; cursor:pointer; }
+.add-opts { display:flex; gap:6px; margin-top:9px; }
+.add-opts select { flex:1; padding:8px 9px; font-size:12px; }
+
+/* wasser */
+.w-latest {
+  background:linear-gradient(135deg, var(--bg3), var(--bg2));
+  border:1px solid var(--border); border-radius:var(--r); padding:18px; margin-bottom:10px;
+  position:relative; overflow:hidden;
+}
+.w-latest::after { content:'💧'; position:absolute; right:-8px; bottom:-8px; font-size:72px; opacity:.05; pointer-events:none; }
+.w-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+.wval-blk { text-align:center; }
+.wval { font-family:'Bebas Neue',sans-serif; font-size:30px; line-height:1; }
+.wval.ok { color:var(--accent); }
+.wval.warn { color:var(--warn); }
+.wval.bad { color:var(--danger); }
+.wval-lbl { font-size:9px; color:var(--text3); font-family:'DM Mono',monospace; letter-spacing:1px; margin-top:3px; }
+.w-status { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:50px; font-size:11px; font-weight:700; font-family:'DM Mono',monospace; }
+.w-status.ok { background:rgba(82,232,122,0.12); color:var(--accent); border:1px solid rgba(82,232,122,0.25); }
+.w-status.warn { background:rgba(255,179,64,0.12); color:var(--warn); border:1px solid rgba(255,179,64,0.25); }
+
+.wtable { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+.wth-row, .wtd-row { display:grid; grid-template-columns:1.2fr .7fr .7fr .7fr 1fr; padding:9px 14px; }
+.wth-row { background:var(--bg4); border-bottom:1px solid var(--border); }
+.wth { font-size:9px; color:var(--text3); font-family:'DM Mono',monospace; letter-spacing:1px; }
+.wtd-row { border-bottom:1px solid var(--border); }
+.wtd-row:last-child { border-bottom:none; }
+.wtd { font-size:12px; color:var(--text2); font-family:'DM Mono',monospace; }
+
+/* einsatz cards */
+.ecard {
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r);
+  padding:15px; margin-bottom:9px; cursor:pointer; transition:all .18s;
+}
+.ecard:active { background:var(--bg4); }
+.ecard-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.ecard-nr { font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:2px; color:var(--accent); }
+.ecard-date { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); }
+.ecard-title { font-size:14px; font-weight:600; color:var(--text); margin-bottom:6px; }
+.ecard-foot { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+.epill { font-size:10px; font-weight:700; font-family:'DM Mono',monospace; padding:2px 8px; border-radius:50px; background:rgba(82,232,122,0.1); border:1px solid rgba(82,232,122,0.2); color:var(--accent); }
+.epill.blue { background:rgba(54,212,245,0.1); border-color:rgba(54,212,245,0.2); color:var(--water); }
+.epill.orange { background:rgba(255,179,64,0.1); border-color:rgba(255,179,64,0.2); color:var(--warn); }
+
+/* sync badge */
+.sync-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:9px; font-family:'DM Mono',monospace; letter-spacing:1px;
+  padding:2px 7px; border-radius:50px;
+}
+.sync-badge.synced { background:rgba(82,232,122,0.1); color:var(--accent); border:1px solid rgba(82,232,122,0.2); }
+.sync-badge.local  { background:rgba(255,179,64,0.1); color:var(--warn);   border:1px solid rgba(255,179,64,0.2); }
+
+/* modal */
+.modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:500; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s; }
+.modal-ov.on { opacity:1; pointer-events:all; }
+.modal-sh { background:var(--bg2); border:1px solid var(--border); border-radius:22px 22px 0 0; padding:22px 18px 40px; width:100%; max-width:480px; max-height:85vh; overflow-y:auto; transform:translateY(100%); transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
+.modal-ov.on .modal-sh { transform:translateY(0); }
+.modal-handle { width:36px; height:4px; border-radius:2px; background:var(--border2); margin:0 auto 18px; }
+.modal-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--text); margin-bottom:18px; }
+
+/* overview */
+.ov-card { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); padding:15px; margin-bottom:10px; }
+.ov-card-hdr { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--text3); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+.ov-card-hdr span { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:1px; color:var(--gold); }
+.inv-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.inv-item:last-child { border-bottom:none; }
+.inv-ico { font-size:18px; }
+.inv-name { font-size:13px; font-weight:600; color:var(--text); }
+.inv-own { font-size:10px; color:var(--text3); font-family:'DM Mono',monospace; }
+.krow { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); }
+.krow:last-child { border-bottom:none; }
+.kdesc { font-size:12px; color:var(--text2); }
+.kdate { font-size:9px; color:var(--text3); font-family:'DM Mono',monospace; margin-top:2px; }
+.kamt { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--warn); }
+
+.team-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.team-item:last-child { border-bottom:none; }
+.team-avatar { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.team-name { font-size:14px; font-weight:700; color:var(--text); }
+.team-role { font-size:10px; font-family:'DM Mono',monospace; margin-top:2px; }
+
+/* empty state */
+.empty { text-align:center; padding:40px 16px; }
+.empty-ico { font-size:36px; margin-bottom:10px; opacity:.4; }
+.empty-txt { font-size:13px; color:var(--text3); }
+.empty-sub { font-size:10px; color:var(--text4); font-family:'DM Mono',monospace; margin-top:4px; }
+
+/* prio filter tabs */
+.ptabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.ptab { padding:5px 12px; border-radius:50px; border:1px solid var(--border); background:transparent; color:var(--text3); font-size:11px; font-weight:700; cursor:pointer; transition:all .18s; font-family:'DM Mono',monospace; }
+.ptab.ar { border-color:var(--danger); background:rgba(255,92,92,.1); color:var(--danger); }
+.ptab.ao { border-color:var(--warn); background:rgba(255,179,64,.1); color:var(--warn); }
+.ptab.ag { border-color:var(--accent); background:rgba(82,232,122,.1); color:var(--accent); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOv">
+  <div class="loading-spinner"></div>
+  <div class="loading-txt" id="loadingTxt">SYNCHRONISIERE...</div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo-wrap">
+      <div class="logo-main">WEIHER</div>
+      <div class="logo-sub">Wallenhausen · Zentrale v2</div>
+    </div>
+    <div class="hdr-right">
+      <div class="live-pill"><div class="live-dot"></div><div class="live-txt">LIVE</div></div>
+      <div class="hdr-date" id="hdrDate"></div>
+    </div>
+  </div>
+
+  <!-- USER SELECT -->
+  <div class="user-bar">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;align-self:center;flex-shrink:0;">ICH BIN:</div>
+    <button class="user-pill" id="upDaN" onclick="setUser('DaN')"><div class="user-dot"></div>DaN</button>
+    <button class="user-pill" id="upNiko" onclick="setUser('Niko')"><div class="user-dot"></div>Niko</button>
+    <button class="user-pill" id="upSl" onclick="setUser('Schlusse')"><div class="user-dot"></div>Schlusse</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="goTab('home')">🏠 Start</button>
+    <button class="tab" onclick="goTab('einsatz')">📸 Einsatz</button>
+    <button class="tab" onclick="goTab('aufgaben')">✅ Aufgaben</button>
+    <button class="tab" onclick="goTab('wasser')">💧 Wasser</button>
+    <button class="tab" onclick="goTab('uebersicht')">📋 Übersicht</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ HOME ══ -->
+  <div id="scr-home" class="scr on">
+    <div class="slabel">SCHNELLZUGRIFF</div>
+    <div class="qa-grid">
+      <button class="qa card-glow-green" onclick="goTab('einsatz')">
+        <div class="qa-ico">📸</div>
+        <div class="qa-lbl">Einsatz dokumentieren</div>
+        <div class="qa-sub">Fotos · Bericht · Log</div>
+      </button>
+      <button class="qa" onclick="goTab('aufgaben')">
+        <div class="qa-ico">✅</div>
+        <div class="qa-lbl">Aufgaben</div>
+        <div class="qa-sub">To-Do · Priorität</div>
+        <div class="qa-badge b-warn" id="badgeTasks">0</div>
+      </button>
+      <button class="qa card-glow-blue" onclick="goTab('wasser')">
+        <div class="qa-ico">💧</div>
+        <div class="qa-lbl">Wasserwerte</div>
+        <div class="qa-sub">pH · O₂ · Temp</div>
+        <div class="qa-badge b-blue" id="badgeWasser">—</div>
+      </button>
+      <button class="qa" onclick="goTab('uebersicht')">
+        <div class="qa-ico">📋</div>
+        <div class="qa-lbl">Übersicht</div>
+        <div class="qa-sub">Kasse · Inventar</div>
+      </button>
+    </div>
+
+    <div class="slabel">PROJEKT STATS</div>
+    <div class="stats3">
+      <div class="scard"><div class="sval" id="stE">0</div><div class="slbl">Einsätze</div></div>
+      <div class="scard"><div class="sval b" id="stH">0</div><div class="slbl">Stunden</div></div>
+      <div class="scard"><div class="sval o" id="stK">0€</div><div class="slbl">Ausgaben</div></div>
+    </div>
+
+    <div class="slabel">LETZTE AKTIVITÄT</div>
+    <div class="feed" id="homeFeed">
+      <div class="empty"><div class="empty-ico">🌿</div><div class="empty-txt">Noch keine Aktivitäten</div><div class="empty-sub">Ersten Einsatz dokumentieren →</div></div>
+    </div>
+  </div>
+
+  <!-- ══ EINSATZ ══ -->
+  <div id="scr-einsatz" class="scr">
+    <div id="eFormView">
+      <div class="slabel">NEUER EINSATZ</div>
+
+      <div class="fsec">
+        <div class="fsec-lbl">📍 Grundinfo</div>
+        <div class="fg">
+          <label>Wer ist dabei?</label>
+          <div class="psels" id="ePsels">
+            <button class="psel" data-p="DaN" onclick="toggleEP(this)">DaN<span class="prole">Org · KI</span></button>
+            <button class="psel" data-p="Niko" onclick="toggleEP(this)">Niko<span class="prole">Technik · Fisch</span></button>
+            <button class="psel" data-p="Schlusse" onclick="toggleEP(this)">Schlusse<span class="prole">Bäume · Boot</span></button>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Datum</label>
+          <input type="date" id="eDatum">
+        </div>
+        <div class="fg">
+          <label>Was wurde gemacht?</label>
+          <textarea id="eBeschreibung" placeholder="Kurze Beschreibung der Arbeiten..."></textarea>
+        </div>
+        <div class="fg">
+          <label>Bereich</label>
+          <div class="tagrow" id="eBereiche">
+            <button class="tagchip" data-t="Mönch" onclick="toggleTag(this)">🔩 Mönch</button>
+            <button class="tagchip" data-t="Ufer" onclick="toggleTag(this)">🌿 Ufer</button>
+            <button class="tagchip" data-t="Bäume" onclick="toggleTag(this)">🌲 Bäume</button>
+            <button class="tagchip" data-t="Fische" onclick="toggleTag(this)">🐟 Fische</button>
+            <button class="tagchip" data-t="Zulauf" onclick="toggleTag(this)">💧 Zulauf</button>
+            <button class="tagchip" data-t="Allgemein" onclick="toggleTag(this)">🔧 Allgemein</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fsec">
+        <div class="fsec-lbl">⏱ Dauer</div>
+        <div class="dur-disp"><span id="durVal">2</span> <span>Stunden</span></div>
+        <input type="range" id="durSlider" min="0.5" max="12" step="0.5" value="2" oninput="document.getElementById('durVal').textContent=this.value">
+        <div style="display:flex;justify-content:space-between;margin-top:5px;"><span style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;">0.5h</span><span style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;">12h</span></div>
+      </div>
+
+      <div class="fsec">
+        <div class="fsec-lbl">📷 Fotos</div>
+        <div class="photo-area" onclick="document.getElementById('photoIn').click()">
+          <input type="file" id="photoIn" accept="image/*" multiple onchange="handlePhotos(this)" style="display:none">
+          <div style="font-size:32px;margin-bottom:6px;">📷</div>
+          <div style="font-size:13px;color:var(--text3);">Fotos hinzufügen</div>
+          <div style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-top:3px;">Kamera · Galerie · Mehrere</div>
+        </div>
+        <div class="photo-grid" id="photoPreviews"></div>
+      </div>
+
+      <div class="fsec">
+        <div class="fsec-lbl">💡 Notizen</div>
+        <div class="fg">
+          <label>Auffälligkeiten / Probleme</label>
+          <textarea id="eNotiz" placeholder="z.B. Mönch leckt, Biber-Spuren..." style="min-height:70px;"></textarea>
+        </div>
+        <div class="fg">
+          <label>Nächste Schritte (→ werden als Aufgaben angelegt)</label>
+          <textarea id="eNext" placeholder="Was muss beim nächsten Mal erledigt werden?..." style="min-height:70px;"></textarea>
+        </div>
+      </div>
+
+      <button class="btn-p" onclick="saveEinsatz()" style="margin-bottom:10px;">💾 Einsatz speichern & synchronisieren</button>
+      <button class="btn-s" onclick="showEListe()" style="margin-bottom:10px;">📂 Alle Einsätze anzeigen</button>
+    </div>
+
+    <div id="eListeView" style="display:none;">
+      <button class="btn-s" onclick="showEForm()" style="margin-bottom:12px;">← Neuer Einsatz</button>
+      <div id="eListe"></div>
+    </div>
+
+    <div id="eSuccessView" style="display:none;">
+      <div class="success-wrap">
+        <div class="success-ico">✅</div>
+        <div class="success-title">GESPEICHERT!</div>
+        <div class="success-sub" id="successMsg">Einsatz wurde dokumentiert und synchronisiert.</div>
+      </div>
+      <button class="btn-p" style="margin-top:14px;" onclick="resetEForm()">+ Neuer Einsatz</button>
+      <button class="btn-s" style="margin-top:8px;" onclick="showEListe()">📂 Alle anzeigen</button>
+    </div>
+  </div>
+
+  <!-- ══ AUFGABEN ══ -->
+  <div id="scr-aufgaben" class="scr">
+    <div class="slabel">AUFGABEN & TO-DOS</div>
+    <div class="add-task-form">
+      <div class="add-row">
+        <input type="text" id="newTask" placeholder="Neue Aufgabe..." onkeydown="if(event.key==='Enter')addTask()">
+        <button onclick="addTask()">＋</button>
+      </div>
+      <div class="add-opts">
+        <select id="tWho"><option>DaN</option><option>Niko</option><option>Schlusse</option><option>Alle</option></select>
+        <select id="tPrio"><option value="rot">🔴 Sofort</option><option value="gelb" selected>🟡 Demnächst</option><option value="gruen">🟢 Später</option></select>
+        <select id="tKat"><option>Mönch</option><option>Ufer</option><option>Bäume</option><option>Fische</option><option>Behörden</option><option>Allgemein</option></select>
+      </div>
+    </div>
+    <div class="ptabs">
+      <button class="ptab ar" onclick="filterT('all',this)">Alle offen</button>
+      <button class="ptab" onclick="filterT('rot',this)">🔴 Sofort</button>
+      <button class="ptab" onclick="filterT('gelb',this)">🟡 Demnächst</button>
+      <button class="ptab" onclick="filterT('gruen',this)">🟢 Später</button>
+      <button class="ptab" onclick="filterT('done',this)">✓ Erledigt</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <!-- ══ WASSER ══ -->
+  <div id="scr-wasser" class="scr">
+    <div class="slabel">LETZTE MESSUNG</div>
+    <div class="w-latest card-glow-blue">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text3);" id="wLastDate">Noch keine Messung</div>
+        <div class="w-status ok" id="wStatusBadge"><span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span> OK</div>
+      </div>
+      <div class="w-grid">
+        <div class="wval-blk"><div class="wval ok" id="wPH">—</div><div class="wval-lbl">pH-Wert</div></div>
+        <div class="wval-blk"><div class="wval ok" id="wO2">—</div><div class="wval-lbl">O₂ mg/l</div></div>
+        <div class="wval-blk"><div class="wval ok" id="wTemp">—</div><div class="wval-lbl">Temp °C</div></div>
+      </div>
+    </div>
+
+    <div class="slabel">NEUE MESSUNG</div>
+    <div class="fsec">
+      <div class="fsec-lbl">📏 Werte eintragen</div>
+      <div class="fg">
+        <label>Gemessen von</label>
+        <div class="psels" id="wPsels">
+          <button class="psel" data-p="DaN" onclick="toggleWP(this)">DaN</button>
+          <button class="psel" data-p="Niko" onclick="toggleWP(this)">Niko</button>
+          <button class="psel" data-p="Schlusse" onclick="toggleWP(this)">Schlusse</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="fg" style="margin-bottom:0;"><label>Datum</label><input type="date" id="wDatum"></div>
+        <div class="fg" style="margin-bottom:0;"><label>Uhrzeit</label><input type="time" id="wTime"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;">
+        <div class="fg" style="margin-bottom:0;"><label>pH</label><input type="number" id="wPHin" step="0.1" min="0" max="14" placeholder="7.2"></div>
+        <div class="fg" style="margin-bottom:0;"><label>O₂</label><input type="number" id="wO2in" step="0.1" min="0" max="20" placeholder="8.0"></div>
+        <div class="fg" style="margin-bottom:0;"><label>°C</label><input type="number" id="wTempin" step="0.5" min="0" max="40" placeholder="15"></div>
+      </div>
+      <div class="fg" style="margin-top:12px;">
+        <label>Trübung</label>
+        <select id="wTrueb"><option value="klar">💎 Klar</option><option value="leicht">🟡 Leicht trüb</option><option value="stark">🟠 Stark trüb</option><option value="gruen">🟢 Algen</option></select>
+      </div>
+      <div class="fg">
+        <label>Auffälligkeiten</label>
+        <input type="text" id="wNotiz" placeholder="z.B. Algenbildung am Nordrand...">
+      </div>
+      <button class="btn-p" onclick="saveWasser()">💾 Messung speichern</button>
+    </div>
+
+    <div class="slabel">MESSVERLAUF</div>
+    <div class="wtable">
+      <div class="wth-row"><div class="wth">Datum</div><div class="wth">pH</div><div class="wth">O₂</div><div class="wth">°C</div><div class="wth">Von</div></div>
+      <div id="wHistory"></div>
+    </div>
+
+    <div class="slabel">RICHTWERTE KARPFEN</div>
+    <div class="fsec">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+        <div><div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);">6.5–8.5</div><div style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;">pH optimal</div></div>
+        <div><div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--water);">≥ 5 mg/l</div><div style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;">O₂ Minimum</div></div>
+        <div><div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--warn);">10–22°C</div><div style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;">Temp ideal</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ÜBERSICHT ══ -->
+  <div id="scr-uebersicht" class="scr">
+    <div class="slabel">TEAM</div>
+    <div class="ov-card">
+      <div style="display:flex;flex-direction:column;">
+        <div class="team-item"><div class="team-avatar" style="background:rgba(82,232,122,0.15);border:1px solid rgba(82,232,122,0.3);">👤</div><div><div class="team-name">DaN</div><div class="team-role" style="color:var(--accent);">Organisation · KI · Verwaltung</div></div></div>
+        <div class="team-item"><div class="team-avatar" style="background:rgba(54,212,245,0.15);border:1px solid rgba(54,212,245,0.3);">🐟</div><div><div class="team-name">Niko</div><div class="team-role" style="color:var(--water);">Technik · Fischzucht · Mönch</div></div></div>
+        <div class="team-item"><div class="team-avatar" style="background:rgba(255,179,64,0.15);border:1px solid rgba(255,179,64,0.3);">🌲</div><div><div class="team-name">Schlusse</div><div class="team-role" style="color:var(--warn);">Bäume · Boot · Ufer</div></div></div>
+      </div>
+    </div>
+
+    <div class="slabel">INVENTAR</div>
+    <div class="ov-card">
+      <div class="ov-card-hdr">Geräte & Werkzeug <span id="invCount">0</span></div>
+      <div id="invList"><div class="empty" style="padding:12px 0;"><div class="empty-txt" style="font-size:12px;">Noch kein Inventar</div></div></div>
+      <button class="btn-s" style="margin-top:12px;" onclick="openModal('invModal')">+ Gegenstand hinzufügen</button>
+    </div>
+
+    <div class="slabel">KASSE</div>
+    <div class="ov-card">
+      <div class="ov-card-hdr">Ausgaben <span id="kasseTotal">0 €</span></div>
+      <div id="kasseList"><div class="empty" style="padding:12px 0;"><div class="empty-txt" style="font-size:12px;">Noch keine Ausgaben</div></div></div>
+      <button class="btn-s" style="margin-top:12px;" onclick="openModal('kasseModal')">+ Ausgabe eintragen</button>
+    </div>
+
+    <div class="slabel">DATEN & EXPORT</div>
+    <div class="ov-card">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <a href="https://docs.google.com/spreadsheets/d/1bZVa_oxnotwByub-jvHljKTEesKZPRKf_FAFnbqyKo4/edit" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg4);border-radius:var(--r-sm);text-decoration:none;color:var(--text);font-size:13px;">📊 Master-Tabelle in Google Sheets öffnen</a>
+        <a href="https://drive.google.com/drive/folders/1OwgXXQx70udyuQBwKQjaYKowRXbxSyA3" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg4);border-radius:var(--r-sm);text-decoration:none;color:var(--text);font-size:13px;">📁 Google Drive Ordner öffnen</a>
+        <button class="btn-s" onclick="exportJSON()">📤 Lokale Daten exportieren (JSON)</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- INVENTAR MODAL -->
+<div class="modal-ov" id="invModal" onclick="closeModal('invModal')">
+  <div class="modal-sh" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">INVENTAR EINTRAGEN</div>
+    <div class="fg"><label>Gegenstand</label><input type="text" id="invName" placeholder="z.B. Motorsäge"></div>
+    <div class="fg"><label>Gehört wem?</label><select id="invOwner"><option>DaN</option><option>Niko</option><option>Schlusse</option><option>Gemeinsam</option></select></div>
+    <div class="fg"><label>Wo gelagert?</label><input type="text" id="invOrt" placeholder="z.B. Schuppen am Weiher"></div>
+    <div class="fg"><label>Icon (Emoji)</label><input type="text" id="invIcon" placeholder="🔧" value="🔧" maxlength="2"></div>
+    <button class="btn-p" onclick="saveInv()">Speichern</button>
+  </div>
+</div>
+
+<!-- KASSE MODAL -->
+<div class="modal-ov" id="kasseModal" onclick="closeModal('kasseModal')">
+  <div class="modal-sh" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">AUSGABE EINTRAGEN</div>
+    <div class="fg"><label>Was wurde gekauft?</label><input type="text" id="kDesc" placeholder="z.B. Wathose"></div>
+    <div class="fg"><label>Betrag (€)</label><input type="number" id="kBetrag" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="fg"><label>Wer hat bezahlt?</label><select id="kPayer"><option>DaN</option><option>Niko</option><option>Schlusse</option></select></div>
+    <div class="fg"><label>Datum</label><input type="date" id="kDatum"></div>
+    <button class="btn-p" onclick="saveKasse()">Speichern</button>
+  </div>
+</div>
+
+<script>
+// ══ CONFIG ══
+const API = 'https://script.google.com/macros/s/AKfycbwIYc8m3JkMt7NZd27HIjKfMEbfzUlMaKgh4eZcPxMUpjodbN2aLVnOk81_9AamCAfu/exec';
+
+// ══ LOCAL DB ══
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem('ww2_'+k)) || [] } catch(e) { return [] } },
+  set: (k,v) => { try { localStorage.setItem('ww2_'+k, JSON.stringify(v)) } catch(e) {} },
+};
+
+let S = {
+  user: localStorage.getItem('ww2_user') || '',
+  einsaetze: DB.get('einsaetze'),
+  aufgaben:  DB.get('aufgaben'),
+  wasser:    DB.get('wasser'),
+  inventar:  DB.get('inventar'),
+  kasse:     DB.get('kasse'),
+  filter:    'all',
+};
+
+function save() {
+  DB.set('einsaetze', S.einsaetze);
+  DB.set('aufgaben',  S.aufgaben);
+  DB.set('wasser',    S.wasser);
+  DB.set('inventar',  S.inventar);
+  DB.set('kasse',     S.kasse);
+}
+
+// ══ API SYNC ══
+async function apiPost(data) {
+  try {
+    const r = await fetch(API, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    return true;
+  } catch(e) { return false; }
+}
+
+function loading(show, txt) {
+  const ov = document.getElementById('loadingOv');
+  document.getElementById('loadingTxt').textContent = txt || 'SYNCHRONISIERE...';
+  ov.classList.toggle('on', show);
+}
+
+// ══ INIT ══
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  const now   = new Date().toTimeString().slice(0,5);
+  document.getElementById('eDatum').value = today;
+  document.getElementById('wDatum').value = today;
+  document.getElementById('wTime').value  = now;
+  document.getElementById('kDatum').value = today;
+
+  const d = new Date();
+  document.getElementById('hdrDate').textContent =
+    d.toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'2-digit'});
+
+  if (S.user) setUser(S.user, true);
+
+  // default aufgaben
+  if (S.aufgaben.length === 0) {
+    S.aufgaben = [
+      {id:1,title:'Mönch freilegen und Zustand prüfen',who:'Niko',prio:'rot',kat:'Mönch',done:false,created:today},
+      {id:2,title:'Pachtvertrag scannen & in Drive ablegen',who:'DaN',prio:'rot',kat:'Behörden',done:false,created:today},
+      {id:3,title:'Ufer-Begehung: Biber-Spuren dokumentieren',who:'Alle',prio:'gelb',kat:'Ufer',done:false,created:today},
+      {id:4,title:'Überhängende Bäume am Nordufer beschneiden',who:'Schlusse',prio:'gelb',kat:'Bäume',done:false,created:today},
+      {id:5,title:'Erste Wassermessung durchführen',who:'Niko',prio:'gelb',kat:'Fische',done:false,created:today},
+    ];
+    save();
+  }
+  if (S.inventar.length === 0) {
+    S.inventar = [
+      {id:1,name:'Boot',owner:'Schlusse',ort:'Am Weiher',icon:'⛵'},
+      {id:2,name:'Motorsäge',owner:'Niko',ort:'Heimgarage Niko',icon:'⚙️'},
+    ];
+    save();
+  }
+
+  renderAll();
+});
+
+// ══ USER ══
+function setUser(u, silent) {
+  S.user = u;
+  localStorage.setItem('ww2_user', u);
+  document.getElementById('upDaN').className   = 'user-pill' + (u==='DaN'      ? ' active-dan'  : '');
+  document.getElementById('upNiko').className  = 'user-pill' + (u==='Niko'     ? ' active-niko' : '');
+  document.getElementById('upSl').className    = 'user-pill' + (u==='Schlusse' ? ' active-sl'   : '');
+
+  // auto-select person in forms
+  document.querySelectorAll('.psel').forEach(b => {
+    if (b.dataset.p === u) { b.classList.add('on'); }
+    else b.classList.remove('on');
+  });
+  if (!silent) renderAll();
+}
+
+// ══ TABS ══
+function goTab(t) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('scr-'+t).classList.add('on');
+  const idx = {home:0,einsatz:1,aufgaben:2,wasser:3,uebersicht:4};
+  document.querySelectorAll('.tab')[idx[t]].classList.add('on');
+  if (t==='home')       renderHome();
+  if (t==='aufgaben')   renderTasks();
+  if (t==='wasser')     renderWasser();
+  if (t==='uebersicht') renderUebersicht();
+}
+
+function renderAll() {
+  renderHome(); renderTasks(); renderWasser(); renderUebersicht();
+}
+
+// ══ HOME ══
+function renderHome() {
+  const th = S.einsaetze.reduce((s,e) => s+parseFloat(e.dauer||0), 0);
+  const tk = S.kasse.reduce((s,k) => s+parseFloat(k.betrag||0), 0);
+  document.getElementById('stE').textContent = S.einsaetze.length;
+  document.getElementById('stH').textContent = th%1===0?th:th.toFixed(1);
+  document.getElementById('stK').textContent = Math.round(tk)+'€';
+  document.getElementById('badgeTasks').textContent = S.aufgaben.filter(t=>!t.done).length;
+  const lw = S.wasser[S.wasser.length-1];
+  document.getElementById('badgeWasser').textContent = lw ? getWStatus(lw).short : '—';
+
+  const feed = document.getElementById('homeFeed');
+  const recent = [...S.einsaetze].reverse().slice(0,5);
+  if (!recent.length) {
+    feed.innerHTML = '<div class="empty"><div class="empty-ico">🌿</div><div class="empty-txt">Noch keine Aktivitäten</div><div class="empty-sub">Ersten Einsatz dokumentieren →</div></div>';
+    return;
+  }
+  feed.innerHTML = recent.map(e => `
+    <div class="feed-item">
+      <div class="feed-dot"></div>
+      <div class="feed-body">
+        <div class="feed-title">${(e.beschreibung||'Einsatz '+e.nr).slice(0,50)}</div>
+        <div class="feed-meta">${fmtDate(e.datum)} · ${(e.personen||[]).join(', ')} · ${e.dauer}h
+          <span class="sync-badge ${e.synced?'synced':'local'}" style="margin-left:6px;">${e.synced?'✓ SYNCED':'⏳ LOKAL'}</span>
+        </div>
+      </div>
+      <div class="feed-tag">${(e.bereiche||[])[0]||''}</div>
+    </div>`).join('');
+}
+
+// ══ EINSATZ ══
+let ePsels=[], eBereiche=[], ePhotos=[];
+
+function toggleEP(btn) {
+  const p=btn.dataset.p;
+  if(ePsels.includes(p)){ePsels=ePsels.filter(x=>x!==p);btn.classList.remove('on');}
+  else{ePsels.push(p);btn.classList.add('on');}
+}
+function toggleTag(btn) {
+  const t=btn.dataset.t;
+  if(eBereiche.includes(t)){eBereiche=eBereiche.filter(x=>x!==t);btn.classList.remove('on');}
+  else{eBereiche.push(t);btn.classList.add('on');}
+}
+function handlePhotos(inp) {
+  ePhotos=[...ePhotos,...Array.from(inp.files)];
+  renderPhotoP();
+}
+function renderPhotoP() {
+  document.getElementById('photoPreviews').innerHTML=ePhotos.map((f,i)=>`
+    <div class="photo-thumb"><img src="${URL.createObjectURL(f)}"><button class="photo-del" onclick="ePhotos.splice(${i},1);renderPhotoP()">✕</button></div>`).join('');
+}
+
+async function saveEinsatz() {
+  const b = document.getElementById('eBeschreibung').value.trim();
+  if (!b) { document.getElementById('eBeschreibung').style.borderColor='var(--danger)'; return; }
+  if (!ePsels.length && !S.user) { alert('Bitte Person auswählen oder oben einloggen.'); return; }
+
+  const personen = ePsels.length ? ePsels : [S.user];
+  const nr = S.einsaetze.length + 1;
+  const einsatz = {
+    id:Date.now(), nr, datum:document.getElementById('eDatum').value,
+    personen, bereiche:[...eBereiche], beschreibung:b,
+    dauer:parseFloat(document.getElementById('durSlider').value),
+    notiz:document.getElementById('eNotiz').value.trim(),
+    nextSteps:document.getElementById('eNext').value.trim(),
+    fotos:ePhotos.length, synced:false, created:new Date().toISOString()
+  };
+
+  // auto-tasks from next steps
+  const ns = einsatz.nextSteps;
+  if (ns) {
+    ns.split('\n').filter(l=>l.trim()).forEach(line => {
+      S.aufgaben.push({
+        id:Date.now()+Math.random(), title:line.trim(),
+        who:personen[0]||'DaN', prio:'gelb',
+        kat:eBereiche[0]||'Allgemein', done:false,
+        created:einsatz.datum, fromEinsatz:nr
+      });
+    });
+  }
+
+  S.einsaetze.push(einsatz);
+  save();
+
+  // sync to sheets
+  loading(true, 'SYNCHRONISIERE MIT SHEETS...');
+  const ok = await apiPost({
+    typ:'einsatz', datum:einsatz.datum,
+    personen:personen.join(' / '), beschreibung:b,
+    dauer:einsatz.dauer, fotos:einsatz.fotos, notiz:einsatz.notiz
+  });
+  if (ok) { einsatz.synced = true; save(); }
+  loading(false);
+
+  document.getElementById('successMsg').textContent =
+    `Einsatz #${nr} gespeichert.${ePhotos.length?' '+ePhotos.length+' Foto(s) angehängt.':''} ${ok?'✓ Mit Sheets synchronisiert.':'⚠ Lokal gespeichert (kein Internet).'}`;
+  document.getElementById('eFormView').style.display='none';
+  document.getElementById('eSuccessView').style.display='block';
+  renderAll();
+}
+
+function resetEForm() {
+  ePsels=[]; eBereiche=[]; ePhotos=[];
+  document.querySelectorAll('#ePsels .psel').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('#eBereiche .tagchip').forEach(b=>b.classList.remove('on'));
+  document.getElementById('eBeschreibung').value='';
+  document.getElementById('eNotiz').value='';
+  document.getElementById('eNext').value='';
+  document.getElementById('eBeschreibung').style.borderColor='';
+  document.getElementById('photoPreviews').innerHTML='';
+  document.getElementById('durSlider').value=2;
+  document.getElementById('durVal').textContent=2;
+  document.getElementById('eDatum').value=new Date().toISOString().split('T')[0];
+  document.getElementById('eFormView').style.display='block';
+  document.getElementById('eSuccessView').style.display='none';
+  if (S.user) { document.querySelectorAll('#ePsels .psel').forEach(b=>{ if(b.dataset.p===S.user){b.classList.add('on');if(!ePsels.includes(S.user))ePsels.push(S.user);}}); }
+}
+function showEListe() {
+  document.getElementById('eFormView').style.display='none';
+  document.getElementById('eSuccessView').style.display='none';
+  document.getElementById('eListeView').style.display='block';
+  const c=document.getElementById('eListe');
+  if(!S.einsaetze.length){c.innerHTML='<div class="empty"><div class="empty-ico">📸</div><div class="empty-txt">Noch keine Einsätze</div></div>';return;}
+  c.innerHTML=[...S.einsaetze].reverse().map(e=>`
+    <div class="ecard">
+      <div class="ecard-hdr"><div class="ecard-nr">EINSATZ #${e.nr}</div><div class="ecard-date">${fmtDate(e.datum)}</div></div>
+      <div class="ecard-title">${(e.beschreibung||'—').slice(0,80)}</div>
+      ${e.bereiche&&e.bereiche.length?`<div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;">${e.bereiche.join(' · ')}</div>`:''}
+      <div class="ecard-foot">
+        ${(e.personen||[]).map(p=>`<span class="epill">${p}</span>`).join('')}
+        ${e.fotos?`<span style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;">📷 ${e.fotos}</span>`:''}
+        <span style="margin-left:auto;font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;">${e.dauer}h</span>
+        <span class="sync-badge ${e.synced?'synced':'local'}">${e.synced?'✓ SYNCED':'⏳ LOKAL'}</span>
+      </div>
+      ${e.notiz?`<div style="margin-top:8px;padding:8px 10px;background:var(--bg4);border-radius:7px;font-size:11px;color:var(--text3);">⚠️ ${e.notiz}</div>`:''}
+    </div>`).join('');
+}
+function showEForm() {
+  document.getElementById('eFormView').style.display='block';
+  document.getElementById('eListeView').style.display='none';
+  document.getElementById('eSuccessView').style.display='none';
+}
+
+// ══ AUFGABEN ══
+async function addTask() {
+  const inp=document.getElementById('newTask');
+  const t=inp.value.trim();
+  if(!t)return;
+  const task={id:Date.now(),title:t,who:document.getElementById('tWho').value,prio:document.getElementById('tPrio').value,kat:document.getElementById('tKat').value,done:false,created:new Date().toISOString().split('T')[0]};
+  S.aufgaben.push(task); save(); inp.value='';
+  apiPost({typ:'aufgabe',...task});
+  renderTasks(); renderHome();
+}
+function toggleTask(id) {
+  const t=S.aufgaben.find(x=>x.id===id);
+  if(t){t.done=!t.done;save();renderTasks();renderHome();}
+}
+function delTask(id) { S.aufgaben=S.aufgaben.filter(x=>x.id!==id);save();renderTasks();renderHome(); }
+function filterT(f,btn) {
+  S.filter=f;
+  document.querySelectorAll('.ptab').forEach(b=>b.className='ptab');
+  if(btn)btn.classList.add(f==='rot'?'ao':f==='gelb'?'ao':f==='gruen'?'ag':'ar');
+  renderTasks();
+}
+function renderTasks() {
+  let tasks=S.aufgaben;
+  const f=S.filter;
+  if(f==='done') tasks=tasks.filter(t=>t.done);
+  else if(f==='all') tasks=tasks.filter(t=>!t.done);
+  else tasks=tasks.filter(t=>t.prio===f&&!t.done);
+  tasks.sort((a,b)=>({rot:0,gelb:1,gruen:2}[a.prio]||1)-({rot:0,gelb:1,gruen:2}[b.prio]||1));
+  const list=document.getElementById('taskList');
+  if(!tasks.length){list.innerHTML='<div class="empty"><div class="empty-ico">✅</div><div class="empty-txt">'+(f==='done'?'Noch nichts erledigt':'Keine Aufgaben')+'</div></div>';return;}
+  list.innerHTML=tasks.map(t=>`
+    <div class="tcard ${t.done?'done':''}">
+      <div class="pdot ${t.prio}"></div>
+      <div class="tchk ${t.done?'on':''}" onclick="toggleTask(${t.id})"></div>
+      <div class="tbody"><div class="ttitle">${t.title}</div><div class="tmeta">${t.kat} · ${fmtDate(t.created)}</div></div>
+      <div class="twho">${t.who}</div>
+      <button onclick="delTask(${t.id})" style="background:none;border:none;color:var(--text4);font-size:15px;cursor:pointer;padding:3px;">✕</button>
+    </div>`).join('');
+}
+
+// ══ WASSER ══
+let wPerson='';
+function toggleWP(btn) {
+  document.querySelectorAll('#wPsels .psel').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); wPerson=btn.dataset.p;
+}
+function getWStatus(w) {
+  const ph=parseFloat(w.ph), o2=parseFloat(w.o2), t=parseFloat(w.temp);
+  const p=[];
+  if(ph&&(ph<6.5||ph>8.5))p.push('pH');
+  if(o2&&o2<5)p.push('O₂');
+  if(t&&(t<5||t>25))p.push('Temp');
+  return p.length?{short:'⚠ '+p.join('/'),ok:false}:{short:'✓ OK',ok:true};
+}
+async function saveWasser() {
+  const ph=document.getElementById('wPHin').value;
+  const o2=document.getElementById('wO2in').value;
+  const temp=document.getElementById('wTempin').value;
+  if(!ph&&!o2&&!temp){alert('Mindestens einen Wert eintragen.');return;}
+  const m={id:Date.now(),datum:document.getElementById('wDatum').value,uhrzeit:document.getElementById('wTime').value,ph,o2,temp,trueb:document.getElementById('wTrueb').value,notiz:document.getElementById('wNotiz').value,person:wPerson||S.user||'—'};
+  S.wasser.push(m); save();
+  loading(true,'SPEICHERE MESSUNG...');
+  await apiPost({typ:'wasser',...m});
+  loading(false);
+  document.getElementById('wPHin').value='';
+  document.getElementById('wO2in').value='';
+  document.getElementById('wTempin').value='';
+  document.getElementById('wNotiz').value='';
+  renderWasser(); renderHome();
+}
+function renderWasser() {
+  const lw=S.wasser[S.wasser.length-1];
+  if(lw){
+    const s=getWStatus(lw);
+    document.getElementById('wPH').textContent=lw.ph||'—';
+    document.getElementById('wO2').textContent=lw.o2||'—';
+    document.getElementById('wTemp').textContent=lw.temp||'—';
+    document.getElementById('wLastDate').textContent=fmtDate(lw.datum)+' · '+(lw.uhrzeit||'')+' · '+(lw.person||'');
+    const b=document.getElementById('wStatusBadge');
+    b.className='w-status '+(s.ok?'ok':'warn');
+    b.innerHTML=`<span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span> ${s.short}`;
+  }
+  const hist=document.getElementById('wHistory');
+  if(!S.wasser.length){hist.innerHTML='<div style="padding:14px;text-align:center;color:var(--text3);font-size:12px;">Noch keine Messungen</div>';return;}
+  hist.innerHTML=[...S.wasser].reverse().map(w=>`
+    <div class="wtd-row">
+      <div class="wtd" style="font-size:11px;">${fmtDate(w.datum)}</div>
+      <div class="wtd">${w.ph||'—'}</div>
+      <div class="wtd">${w.o2||'—'}</div>
+      <div class="wtd">${w.temp||'—'}</div>
+      <div class="wtd" style="font-size:11px;">${w.person||'—'}</div>
+    </div>`).join('');
+}
+
+// ══ ÜBERSICHT ══
+function renderUebersicht() {
+  document.getElementById('invCount').textContent=S.inventar.length;
+  const il=document.getElementById('invList');
+  il.innerHTML=S.inventar.length?S.inventar.map(i=>`
+    <div class="inv-item"><div class="inv-ico">${i.icon||'🔧'}</div><div style="flex:1;"><div class="inv-name">${i.name}</div><div class="inv-own">${i.owner} · ${i.ort||'—'}</div></div>
+    <button onclick="delInv(${i.id})" style="background:none;border:none;color:var(--text4);font-size:15px;cursor:pointer;">✕</button></div>`).join('')
+    :'<div class="empty" style="padding:12px 0;"><div class="empty-txt" style="font-size:12px;">Noch kein Inventar</div></div>';
+
+  const total=S.kasse.reduce((s,k)=>s+parseFloat(k.betrag||0),0);
+  document.getElementById('kasseTotal').textContent=total.toFixed(2)+' €';
+  const kl=document.getElementById('kasseList');
+  kl.innerHTML=S.kasse.length?[...S.kasse].reverse().slice(0,10).map(k=>`
+    <div class="krow"><div><div class="kdesc">${k.desc}</div><div class="kdate">${fmtDate(k.datum)} · ${k.payer}</div></div>
+    <div class="kamt">${parseFloat(k.betrag).toFixed(2)} €</div></div>`).join('')
+    :'<div class="empty" style="padding:12px 0;"><div class="empty-txt" style="font-size:12px;">Noch keine Ausgaben</div></div>';
+}
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+
+async function saveInv() {
+  const n=document.getElementById('invName').value.trim();
+  if(!n)return;
+  const item={id:Date.now(),name:n,owner:document.getElementById('invOwner').value,ort:document.getElementById('invOrt').value,icon:document.getElementById('invIcon').value||'🔧'};
+  S.inventar.push(item); save(); closeModal('invModal');
+  apiPost({typ:'inventar',...item,datum:new Date().toISOString().split('T')[0]});
+  document.getElementById('invName').value='';
+  document.getElementById('invOrt').value='';
+  renderUebersicht();
+}
+function delInv(id){S.inventar=S.inventar.filter(i=>i.id!==id);save();renderUebersicht();}
+
+async function saveKasse() {
+  const d=document.getElementById('kDesc').value.trim();
+  const b=document.getElementById('kBetrag').value;
+  if(!d||!b)return;
+  const k={id:Date.now(),desc:d,betrag:parseFloat(b),payer:document.getElementById('kPayer').value,datum:document.getElementById('kDatum').value};
+  S.kasse.push(k); save(); closeModal('kasseModal');
+  loading(true,'SPEICHERE AUSGABE...');
+  await apiPost({typ:'kasse',...k,kat:'Allgemein'});
+  loading(false);
+  document.getElementById('kDesc').value='';
+  document.getElementById('kBetrag').value='';
+  renderUebersicht(); renderHome();
+}
+
+function exportJSON() {
+  const data={einsaetze:S.einsaetze,aufgaben:S.aufgaben,wasser:S.wasser,inventar:S.inventar,kasse:S.kasse,export:new Date().toISOString()};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='weiher-wallenhausen-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+}
+
+// ══ UTILS ══
+function fmtDate(s) {
+  if(!s)return'—';
+  const d=new Date(s+'T12:00:00');
+  return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
+}
+</script>
+</body>
+</html>
